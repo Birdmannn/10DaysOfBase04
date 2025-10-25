@@ -8,6 +8,7 @@ import "./App.css";
 import { baseSepolia } from "viem/chains";
 
 const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS;
+const PAYMASTER = import.meta.env.VITE_PAYMASTER_SERVICE_URL;
 
 interface WalletState {
   isConnected: boolean;
@@ -443,7 +444,7 @@ export default function App() {
         fundAmount: amount,
         valueInWei: valueInWei.toString(),
         valueHex: valueHex,
-        expectedWei: '90000', // 0.0009 ETH in wei
+        expectedWei: "90000", // 0.0009 ETH in wei
         match: true,
         data: data,
       });
@@ -456,9 +457,14 @@ export default function App() {
         method: "wallet_sendCalls",
         params: [
           {
-            version: "1.0",
+            version: "2.0",
+            atomicRequired: true,
             from: getAddress(walletState.subAccountAddress), // Transaction sent from subaccount with checksummed address
             chainId: `0x${baseSepolia.id.toString(16)}`, // Base Sepolia chain ID as number
+            gasLimit: "0x100000", // 1,000,000 gas limit as string
+            capabilities: {
+              paymasterUrl: PAYMASTER,
+            },
             calls: [
               {
                 to: getAddress(CONTRACT_ADDRESS), // FundMe contract address (checksummed)
